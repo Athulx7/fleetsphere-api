@@ -321,8 +321,8 @@ export class DynamicMasterController {
       const prefix = field.code_prefix || '';
       const length = field.code_length || 3;
 
-      const countRes = await pool.query(`SELECT COUNT(*) FROM ${header.table_name};`);
-      const nextNum = parseInt(countRes.rows[0].count, 10) + 1;
+      const countRes = await pool.query(`SELECT COALESCE(MAX(${header.primary_key}), 0) AS max_id FROM ${header.table_name};`);
+      const nextNum = parseInt(countRes.rows[0].max_id, 10) + 1;
       const nextCode = `${prefix}${String(nextNum).padStart(length, '0')}`;
 
       res.status(200).json({
@@ -355,8 +355,8 @@ export class DynamicMasterController {
       // Handle auto-code if empty
       for (const f of fields) {
         if (f.is_auto_code && (!payload[f.column_name] || !String(payload[f.column_name]).trim())) {
-          const countRes = await pool.query(`SELECT COUNT(*) FROM ${header.table_name};`);
-          const nextNum = parseInt(countRes.rows[0].count, 10) + 1;
+          const countRes = await pool.query(`SELECT COALESCE(MAX(${header.primary_key}), 0) AS max_id FROM ${header.table_name};`);
+          const nextNum = parseInt(countRes.rows[0].max_id, 10) + 1;
           payload[f.column_name] = `${f.code_prefix || ''}${String(nextNum).padStart(f.code_length || 3, '0')}`;
         }
       }
@@ -391,8 +391,12 @@ export class DynamicMasterController {
 
       for (const f of fields) {
         if (payload[f.column_name] !== undefined) {
+          let val = payload[f.column_name];
+          if ((f.field_type === 'number' || f.field_type === 'date' || f.field_type === 'dropdown') && val === '') {
+            val = null;
+          }
           insertColumns.push(f.column_name);
-          insertValues.push(payload[f.column_name]);
+          insertValues.push(val);
           insertPlaceholders.push(`$${insertValues.length}`);
         }
       }
@@ -444,7 +448,11 @@ export class DynamicMasterController {
 
       for (const f of fields) {
         if (payload[f.column_name] !== undefined) {
-          updateValues.push(payload[f.column_name]);
+          let val = payload[f.column_name];
+          if ((f.field_type === 'number' || f.field_type === 'date' || f.field_type === 'dropdown') && val === '') {
+            val = null;
+          }
+          updateValues.push(val);
           setClauses.push(`${f.column_name} = $${updateValues.length}`);
         }
       }

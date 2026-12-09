@@ -15,10 +15,10 @@ export const ENV = {
   },
 
   TENANT_DB_DEFAULTS: {
-    HOST: process.env.TENANT_DB_DEFAULT_HOST || 'localhost',
-    PORT: parseInt(process.env.TENANT_DB_DEFAULT_PORT || '5432', 10),
-    USER: process.env.TENANT_DB_DEFAULT_USER || 'postgres',
-    PASSWORD: process.env.TENANT_DB_DEFAULT_PASSWORD || 'csq@123',
+    HOST: process.env.TENANT_DB_DEFAULT_HOST || process.env.ADMIN_DB_HOST || 'localhost',
+    PORT: parseInt(process.env.TENANT_DB_DEFAULT_PORT || process.env.ADMIN_DB_PORT || '5432', 10),
+    USER: process.env.TENANT_DB_DEFAULT_USER || process.env.ADMIN_DB_USER || 'postgres',
+    PASSWORD: process.env.TENANT_DB_DEFAULT_PASSWORD || process.env.ADMIN_DB_PASSWORD || 'csq@123',
     MAX_CONNECTIONS: 10,
     IDLE_TIMEOUT_MS: 30000,
     CONNECTION_TIMEOUT_MS: 5000,

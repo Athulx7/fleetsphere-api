@@ -6,6 +6,16 @@ import { MenuMasterController } from '../controllers/menuMasterController.js';
 import { UserManagementController } from '../controllers/userManagementController.js';
 import { ControlPanelController } from '../controllers/controlPanelController.js';
 import { UserThemeController } from '../controllers/userThemeController.js';
+import { DriverManagementController } from '../controllers/driverManagementController.js';
+import { OrderShipmentController } from '../controllers/orderShipmentController.js';
+import { TripWorkflowController } from '../controllers/tripWorkflowController.js';
+import { ApprovalController } from '../controllers/approvalController.js';
+import { DispatchController } from '../controllers/dispatchController.js';
+import { TripExecutionController } from '../controllers/tripExecutionController.js';
+import { MaintenanceController } from '../controllers/maintenanceController.js';
+import { FuelExpenseController } from '../controllers/fuelExpenseController.js';
+import { ReportsAlertsController } from '../controllers/reportsAlertsController.js';
+import { requireMenuPermission } from '../utils/tmsHelpers.js';
 import {
   authenticateToken,
   resolveTenantDatabase,
@@ -406,5 +416,99 @@ router.delete(
   resolveTenantDatabase,
   UserThemeController.resetPreferences
 );
+
+// ============================================================================
+// 8. Driver Management Routes (/api/drivers)
+// ============================================================================
+router.get('/drivers/profiles', authenticateToken, resolveTenantDatabase, requireMenuPermission('/drivers', 'view'), DriverManagementController.getProfiles);
+router.put('/drivers/availability', authenticateToken, resolveTenantDatabase, requireMenuPermission('/drivers', 'edit'), DriverManagementController.updateAvailability);
+router.get('/drivers/assignment-history', authenticateToken, resolveTenantDatabase, requireMenuPermission('/drivers', 'view'), DriverManagementController.getAssignmentHistory);
+router.get('/drivers/performance', authenticateToken, resolveTenantDatabase, requireMenuPermission('/drivers', 'view'), DriverManagementController.getPerformance);
+router.post('/drivers/performance', authenticateToken, resolveTenantDatabase, requireMenuPermission('/drivers', 'add'), DriverManagementController.addPerformanceLog);
+
+// ============================================================================
+// 9. Order & Shipment Management Routes (/api/orders & /api/shipments)
+// ============================================================================
+router.get('/orders/lookups', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'view'), OrderShipmentController.getLookups);
+router.get('/orders', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'view'), OrderShipmentController.getOrders);
+router.post('/orders', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'add'), OrderShipmentController.createOrder);
+router.put('/orders/:id/allocate', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'edit'), OrderShipmentController.allocateOrder);
+router.put('/orders/:id/schedule', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'edit'), OrderShipmentController.scheduleOrder);
+router.put('/orders/:id/cancel', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'edit'), OrderShipmentController.cancelOrder);
+router.post('/orders/load-plan-check', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'view'), OrderShipmentController.checkLoadPlan);
+router.get('/shipments', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'view'), OrderShipmentController.getShipments);
+router.post('/shipments', authenticateToken, resolveTenantDatabase, requireMenuPermission('/orders', 'add'), OrderShipmentController.createShipment);
+
+// ============================================================================
+// 10. Trip Planning & Management Routes (/api/trips)
+// ============================================================================
+router.get('/trips/lookups', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'view'), TripWorkflowController.getLookups);
+router.get('/trips', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'view'), TripWorkflowController.getTrips);
+router.post('/trips', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'add'), TripWorkflowController.createTrip);
+router.put('/trips/:id/assign-vehicle', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'edit'), TripWorkflowController.assignVehicle);
+router.put('/trips/:id/assign-driver', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'edit'), TripWorkflowController.assignDriver);
+router.put('/trips/:id/assign-shipments', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'edit'), TripWorkflowController.assignShipments);
+router.put('/trips/:id/approve', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'edit'), TripWorkflowController.approveTrip);
+router.put('/trips/:id/cancel', authenticateToken, resolveTenantDatabase, requireMenuPermission('/trips', 'edit'), TripWorkflowController.cancelTrip);
+
+// ============================================================================
+// 11. Approval Workflow Routes (/api/approvals)
+// ============================================================================
+router.get('/approvals/configs', authenticateToken, resolveTenantDatabase, requireMenuPermission('/approvals', 'view'), ApprovalController.getConfigs);
+router.post('/approvals/configs', authenticateToken, resolveTenantDatabase, requireMenuPermission('/approvals', 'add'), ApprovalController.saveConfig);
+router.post('/approvals/assignments', authenticateToken, resolveTenantDatabase, requireMenuPermission('/approvals', 'add'), ApprovalController.saveAssignment);
+router.delete('/approvals/assignments/:id', authenticateToken, resolveTenantDatabase, requireMenuPermission('/approvals', 'delete'), ApprovalController.deleteAssignment);
+router.get('/approvals/pending', authenticateToken, resolveTenantDatabase, requireMenuPermission('/approvals', 'view'), ApprovalController.getPending);
+router.get('/approvals/history', authenticateToken, resolveTenantDatabase, requireMenuPermission('/approvals', 'view'), ApprovalController.getHistory);
+router.post('/approvals/:id/decide', authenticateToken, resolveTenantDatabase, requireMenuPermission('/approvals', 'edit'), ApprovalController.decide);
+
+// ============================================================================
+// 12. Dispatch Management Routes (/api/dispatch)
+// ============================================================================
+router.get('/dispatch', authenticateToken, resolveTenantDatabase, requireMenuPermission('/dispatch', 'view'), DispatchController.getDispatches);
+router.post('/dispatch/plan', authenticateToken, resolveTenantDatabase, requireMenuPermission('/dispatch', 'add'), DispatchController.planDispatch);
+router.post('/dispatch/:id/confirm', authenticateToken, resolveTenantDatabase, requireMenuPermission('/dispatch', 'edit'), DispatchController.confirmDispatch);
+
+// ============================================================================
+// 13. Trip Execution & Delivery Management Routes (/api/execution)
+// ============================================================================
+router.get('/execution/overview', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'view'), TripExecutionController.getOverview);
+router.post('/execution/trips/:id/start', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'edit'), TripExecutionController.startTrip);
+router.post('/execution/tracking', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'add'), TripExecutionController.logTracking);
+router.put('/execution/stops/:stopId', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'edit'), TripExecutionController.updateStop);
+router.post('/execution/shipments/:shipmentId/pickup', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'edit'), TripExecutionController.confirmPickup);
+router.post('/execution/pod', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'add'), TripExecutionController.recordPod);
+router.post('/execution/incidents', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'add'), TripExecutionController.reportIncident);
+router.put('/execution/incidents/:id/resolve', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'edit'), TripExecutionController.resolveIncident);
+router.post('/execution/delays', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'add'), TripExecutionController.logDelay);
+router.post('/execution/trips/:id/close', authenticateToken, resolveTenantDatabase, requireMenuPermission('/execution', 'edit'), TripExecutionController.closeTrip);
+
+// ============================================================================
+// 14. Vehicle Maintenance Management Routes (/api/maintenance)
+// ============================================================================
+router.get('/maintenance/overview', authenticateToken, resolveTenantDatabase, requireMenuPermission('/maintenance', 'view'), MaintenanceController.getOverview);
+router.post('/maintenance/schedules', authenticateToken, resolveTenantDatabase, requireMenuPermission('/maintenance', 'add'), MaintenanceController.createSchedule);
+router.post('/maintenance/requests', authenticateToken, resolveTenantDatabase, requireMenuPermission('/maintenance', 'add'), MaintenanceController.createRequest);
+router.put('/maintenance/requests/:id/approve', authenticateToken, resolveTenantDatabase, requireMenuPermission('/maintenance', 'edit'), MaintenanceController.approveRequest);
+router.post('/maintenance/work-orders', authenticateToken, resolveTenantDatabase, requireMenuPermission('/maintenance', 'add'), MaintenanceController.createWorkOrder);
+router.put('/maintenance/work-orders/:id/complete', authenticateToken, resolveTenantDatabase, requireMenuPermission('/maintenance', 'edit'), MaintenanceController.completeWorkOrder);
+router.post('/maintenance/inspections', authenticateToken, resolveTenantDatabase, requireMenuPermission('/maintenance', 'add'), MaintenanceController.recordInspection);
+
+// ============================================================================
+// 15. Fuel & Expense Management Routes (/api/fuel-expenses)
+// ============================================================================
+router.get('/fuel-expenses/overview', authenticateToken, resolveTenantDatabase, requireMenuPermission('/fuel-expenses', 'view'), FuelExpenseController.getOverview);
+router.post('/fuel-expenses/fuel', authenticateToken, resolveTenantDatabase, requireMenuPermission('/fuel-expenses', 'add'), FuelExpenseController.addFuelEntry);
+router.post('/fuel-expenses/advance', authenticateToken, resolveTenantDatabase, requireMenuPermission('/fuel-expenses', 'add'), FuelExpenseController.issueAdvance);
+router.put('/fuel-expenses/advance/:id/settle', authenticateToken, resolveTenantDatabase, requireMenuPermission('/fuel-expenses', 'edit'), FuelExpenseController.settleAdvance);
+router.post('/fuel-expenses/expense', authenticateToken, resolveTenantDatabase, requireMenuPermission('/fuel-expenses', 'add'), FuelExpenseController.addExpense);
+router.put('/fuel-expenses/expense/:id/approve', authenticateToken, resolveTenantDatabase, requireMenuPermission('/fuel-expenses', 'edit'), FuelExpenseController.approveExpense);
+
+// ============================================================================
+// 16. Reports & Alerts Routes (/api/reports & /api/alerts)
+// ============================================================================
+router.get('/reports/filters', authenticateToken, resolveTenantDatabase, requireMenuPermission('/reports', 'view'), ReportsAlertsController.getFilterLookups);
+router.get('/reports/:reportType', authenticateToken, resolveTenantDatabase, requireMenuPermission('/reports', 'view'), ReportsAlertsController.getReport);
+router.get('/alerts', authenticateToken, resolveTenantDatabase, requireMenuPermission('/alerts', 'view'), ReportsAlertsController.getAlerts);
 
 export default router;
